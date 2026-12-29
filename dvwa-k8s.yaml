@@ -1,0 +1,99 @@
+# DVWA on local Kubernetes (minikube) — AccuKnox Problem Statement 2
+# Lab only. DVWA is intentionally vulnerable. Never expose it to the internet.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dvwa
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dvwa-db
+  namespace: dvwa
+type: Opaque
+stringData:
+  mysql-root-password: "rootpass"
+  mysql-password: "p@ssw0rd"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dvwa-db
+  namespace: dvwa
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: dvwa-db}
+  template:
+    metadata:
+      labels: {app: dvwa-db}
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          args: ["--default-authentication-plugin=mysql_native_password"]
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: {secretKeyRef: {name: dvwa-db, key: mysql-root-password}}
+            - name: MYSQL_DATABASE
+              value: dvwa
+            - name: MYSQL_USER
+              value: dvwa
+            - name: MYSQL_PASSWORD
+              valueFrom: {secretKeyRef: {name: dvwa-db, key: mysql-password}}
+          ports: [{containerPort: 3306}]
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "500m", memory: "1Gi"}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dvwa-db
+  namespace: dvwa
+spec:
+  selector: {app: dvwa-db}
+  ports: [{port: 3306, targetPort: 3306}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dvwa
+  namespace: dvwa
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: dvwa}
+  template:
+    metadata:
+      labels: {app: dvwa}
+    spec:
+      containers:
+        - name: dvwa
+          image: cytopia/dvwa:latest
+          env:
+            - name: MYSQL_HOSTNAME
+              value: dvwa-db
+            - name: MYSQL_DATABASE
+              value: dvwa
+            - name: MYSQL_USERNAME
+              value: dvwa
+            - name: MYSQL_PASSWORD
+              valueFrom: {secretKeyRef: {name: dvwa-db, key: mysql-password}}
+          ports: [{containerPort: 80}]
+          resources:
+            requests: {cpu: "100m", memory: "256Mi"}
+            limits: {cpu: "500m", memory: "512Mi"}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dvwa
+  namespace: dvwa
+spec:
+  type: NodePort
+  selector: {app: dvwa}
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080

@@ -1,0 +1,76 @@
+AccuKnox Problem Statement 2 — DVWA on local Kubernetes
+=========================================================
+Lab only. DVWA is intentionally vulnerable. Run it only on your own
+machine. Never expose it to the internet.
+
+STEP 1 — Install tools (Mac, one time)
+--------------------------------------
+Install Docker Desktop first, open it, wait until it says running.
+Then in Terminal:
+  brew install minikube kubectl
+
+STEP 2 — Start local cluster
+----------------------------
+  minikube start --cpus=2 --memory=4096
+  kubectl get nodes
+You should see one node, STATUS = Ready. Take a screenshot.
+
+STEP 3 — Deploy DVWA
+---------------------
+Save dvwa-k8s.yaml in your home folder, then:
+  kubectl apply -f ~/dvwa-k8s.yaml
+  kubectl get pods -n dvwa -w
+Wait until both pods say Running (1/1). Press Ctrl+C.
+  kubectl get svc -n dvwa
+Take a screenshot. This is your "sample k8s setup" evidence:
+namespace, 2 deployments (dvwa + MySQL), services, secret.
+
+STEP 4 — Open DVWA in browser
+-----------------------------
+  minikube service dvwa -n dvwa --url
+Copy the URL it prints, open it in your browser.
+Login:  username = admin   password = password
+Click "Create / Reset Database". Then login again.
+Left menu: DVWA Security -> set level to Low -> Submit.
+
+STEP 5 — Demo 3 attack surfaces (take a screenshot of each)
+-----------------------------------------------------------
+Attack 1: SQL Injection
+  Menu: SQL Injection
+  In User ID box type:   1' OR '1'='1
+  Click Submit. Result: ALL users are shown, not only user 1.
+  Why: user input goes into the SQL query without cleaning.
+  Fix in real apps: prepared statements / parameterised queries.
+
+Attack 2: Reflected XSS (Cross-Site Scripting)
+  Menu: XSS (Reflected)
+  In name box type:   <script>alert('XSS')</script>
+  Click Submit. Result: a popup box appears.
+  Why: input is printed back into the page without encoding.
+  Fix in real apps: output encoding, Content-Security-Policy.
+
+Attack 3: Command Injection
+  Menu: Command Injection
+  In IP box type:   127.0.0.1; id
+  Click Submit. Result: ping output PLUS the "id" command output
+  (uid=... www-data). The server ran our extra command.
+  Try also:   127.0.0.1; cat /etc/passwd
+  Why: input is passed to a shell command without validation.
+  Fix in real apps: never build shell commands from user input;
+  use APIs and allow-list validation.
+
+STEP 6 — Explain the Kubernetes angle (for the demo talk)
+----------------------------------------------------------
+- The app pod and DB pod talk over a ClusterIP service (dvwa-db).
+- DB password comes from a Kubernetes Secret, not plain YAML text
+  in the deployment.
+- Resource requests/limits stop one pod starving the node.
+- In production I would add: NetworkPolicy (only dvwa pod may reach
+  the DB), non-root container, image scanning, and runtime security
+  (Falco/KubeArmor) — because DVWA shows how an app bug becomes a
+  container compromise.
+
+STEP 7 — Clean up
+-----------------
+  kubectl delete namespace dvwa
+  minikube stop
