@@ -94,6 +94,10 @@ def main():
         return
 
     print(f"Total books fetched: {len(books)}")
+    if not books:
+        # Empty response: keep the existing database instead of wiping it.
+        print("API returned no books. Existing database left unchanged.")
+        return
     store_books(books)
     print("Books stored in books.db")
     display_books()

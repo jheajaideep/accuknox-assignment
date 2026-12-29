@@ -53,6 +53,8 @@ Then run the analysis in a second terminal:
 python task2_visualization.py          # add --show to open the chart window
 ```
 
+Note: the student data is mocked sample data served by `score_api.py`, not real student records.
+
 This fetches the student scores from `http://127.0.0.1:5000/api/students`,
 loads them into a Pandas DataFrame, prints the average score (81.4 for
 the sample data), and saves a bar chart with an average-score line to

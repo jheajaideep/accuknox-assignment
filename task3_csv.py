@@ -16,7 +16,8 @@ DB_PATH = Path(__file__).with_name("users.db")
 def read_users():
     """Read (name, email) pairs from the CSV file."""
     users = []
-    with open(CSV_PATH, newline="", encoding="utf-8") as csv_file:
+    # utf-8-sig reads plain UTF-8 and also strips a BOM if present.
+    with open(CSV_PATH, newline="", encoding="utf-8-sig") as csv_file:
         reader = csv.DictReader(csv_file)
         for row in reader:
             name = (row.get("name") or "").strip()
