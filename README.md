@@ -72,17 +72,6 @@ Reads `users.csv` with `csv.DictReader`, inserts the users into the
 `users` table in `users.db` (the `email` column is `UNIQUE`, so
 duplicates are ignored on re-runs), then displays the stored records.
 
-## Concepts demonstrated
-
-- REST APIs and HTTP GET requests with `requests`
-- JSON parsing and nested dictionaries/lists
-- SQLite: `CREATE TABLE`, `INSERT`, `SELECT`, primary keys, `UNIQUE`
-  constraints, and transactions (`commit`)
-- CSV reading with `csv.DictReader`
-- Pandas DataFrames and `mean()`
-- Matplotlib bar charts
-- Basic error handling for failed API requests
-
 ## Task 4 — Most complex Python code
 
 Face Authentication Attendance System (Python, OpenCV, LBPH):
@@ -92,3 +81,6 @@ https://github.com/jheajaideep/Face-Authentication-Attendance-System
 
 Logistics management system, order routes (PostgreSQL, Redis, Redpanda):
 https://github.com/jheajaideep/logistics-management-system/blob/main/backend/src/routes/orders.js
+
+Database schema (orders table and index):
+https://github.com/jheajaideep/logistics-management-system/blob/main/backend/db/schema.sql
