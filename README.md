@@ -1,5 +1,7 @@
 # AccuKnox Assignment
 
+All three assignments are in this repository. Assignment 1 is the Python code below. Assignments 2 and 3 are in `Jhea_Jaideep_AccuKnox_Assignment_2_3.pdf`.
+
 Three Python tasks covering REST APIs, SQLite, CSV processing, Pandas
 data analysis, and Matplotlib visualisation.
 
@@ -13,7 +15,7 @@ data analysis, and Matplotlib visualisation.
 | `task3_csv.py` | Read users from `users.csv`, insert them into SQLite (`users.db`), then display them |
 | `users.csv` | Sample user names and email addresses |
 | `requirements.txt` | Python dependencies |
-| `INTERVIEW_NOTES.md` | Short explanations of the concepts used, for revision |
+| `Jhea_Jaideep_AccuKnox_Assignment_2_3.pdf` | Assignments 2 and 3: self-rating, LLM chatbot architecture, vector databases, and proud project |
 
 ## Setup
 
@@ -78,3 +80,13 @@ duplicates are ignored on re-runs), then displays the stored records.
 - Pandas DataFrames and `mean()`
 - Matplotlib bar charts
 - Basic error handling for failed API requests
+
+## Task 4 — Most complex Python code
+
+Face Authentication Attendance System (Python, OpenCV, LBPH):
+https://github.com/jheajaideep/Face-Authentication-Attendance-System
+
+## Task 5 — Most complex database code
+
+Logistics management system, order routes (PostgreSQL, Redis, Redpanda):
+https://github.com/jheajaideep/logistics-management-system/blob/main/backend/src/routes/orders.js
